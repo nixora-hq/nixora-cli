@@ -1,0 +1,33 @@
+version: 2
+project_name: nixora
+
+builds:
+  - id: nixora
+    main: .
+    binary: nixora
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - windows
+      - darwin
+      - linux
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w
+      - -X github.com/nixora-hq/nixora-cli/internal/config.DefaultAPIURL={{ .Env.NIXORA_API_URL }}
+      - -X github.com/nixora-hq/nixora-cli/internal/cli.Version={{ .Version }}
+      - -X github.com/nixora-hq/nixora-cli/internal/cli.Commit={{ .FullCommit }}
+      - -X github.com/nixora-hq/nixora-cli/internal/cli.BuildDate={{ .Date }}
+
+archives:
+  - formats:
+      - tar.gz
+    format_overrides:
+      - goos: windows
+        formats:
+          - zip
+
+checksum:
+  name_template: checksums.txt
