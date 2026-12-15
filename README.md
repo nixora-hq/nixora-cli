@@ -2,16 +2,76 @@
 
 The Nixora CLI is a Go client for account, workload, source upload, deployment, and troubleshooting workflows exposed by the Nixora API Gateway.
 
-## Build
+## Download and install
 
-Install Go 1.23 or later, then run:
+Download the latest published release from [GitHub Releases](https://github.com/nixora-hq/nixora-cli/releases). Choose the archive for your operating system and processor:
+
+- **Windows:** ZIP archive; choose `x86_64`/`amd64` for most PCs or `arm64` for Windows on ARM.
+- **macOS:** TAR.GZ archive; choose `x86_64` for Intel Macs or `arm64` for Apple silicon.
+- **Linux:** TAR.GZ archive; choose the architecture matching your machine, usually `x86_64` or `arm64`.
+
+Extract the archive and put the `nixora` executable (`nixora.exe` on Windows) in a directory on your `PATH`. The archive includes the CLI and project license/readme. For each release, download `checksums.txt` from the same release and compare the archive's SHA-256 checksum before installing it.
+
+### Windows PowerShell
+
+After downloading the Windows ZIP and `checksums.txt` to your Downloads folder, calculate the archive hash:
+
+```powershell
+$installDir = Join-Path $HOME "bin\nixora"
+New-Item -ItemType Directory -Force -Path $installDir | Out-Null
+$archive = Get-ChildItem (Join-Path $HOME "Downloads\nixora_*_Windows_*.zip") |
+  Sort-Object LastWriteTime -Descending |
+  Select-Object -First 1
+Get-FileHash -Algorithm SHA256 $archive.FullName
+```
+
+Compare that hash with the matching archive entry in the release's `checksums.txt`. If it matches, extract and run the CLI:
+
+```powershell
+Expand-Archive -LiteralPath $archive.FullName -DestinationPath $installDir -Force
+& (Join-Path $installDir "nixora.exe") version
+```
+
+Add that install directory to your user `PATH` in Windows Environment Variables, then open a new terminal and run `nixora version`.
+
+### macOS or Linux
+
+After downloading the matching TAR.GZ archive to Downloads, run the commands for your platform in a terminal:
+
+```sh
+# Linux
+archive=$(ls -t "$HOME"/Downloads/nixora_*_Linux_*.tar.gz | head -n 1)
+
+# macOS: use this instead of the Linux archive assignment above.
+# archive=$(ls -t "$HOME"/Downloads/nixora_*_Darwin_*.tar.gz | head -n 1)
+
+# Calculate the archive hash before extracting, then compare it with the
+# matching filename entry in the release's checksums.txt.
+case "$(uname -s)" in
+  Darwin*) shasum -a 256 "$archive" ;;
+  *)       sha256sum "$archive" ;;
+esac
+
+mkdir -p "$HOME/.local/bin"
+tar -xzf "$archive" -C "$HOME/.local/bin" nixora
+chmod 0755 "$HOME/.local/bin/nixora"
+"$HOME/.local/bin/nixora" version
+```
+
+Ensure `$HOME/.local/bin` is on your `PATH` (add `export PATH="$HOME/.local/bin:$PATH"` to your shell profile if needed), then open a new terminal and run `nixora version`.
+
+> If the Releases page has no published release yet, install from source using the development instructions below.
+
+## Build from source
+
+Install Go 1.23 or later, then run from the project directory:
 
 ```sh
 go mod download
 go build -o nixora .
 ```
 
-The initial API URL defaults to `http://localhost:8000`. Set `NIXORA_API_URL` or pass `--api-url` to target another gateway. The CLI stores session and device credentials through the operating system credential manager; if that is unavailable, login fails without writing plaintext credentials.
+Development builds default to `http://localhost:8000`. Set `NIXORA_API_URL` or pass `--api-url` to use another gateway. Public release binaries use the `NIXORA_API_URL` Actions variable configured in the repository when the release workflow builds them; set that variable before publishing a release. The CLI stores session and device credentials through the operating system credential manager; if that is unavailable, login fails without writing plaintext credentials.
 
 ## Quick start
 
