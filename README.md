@@ -79,7 +79,7 @@ Development builds default to `http://localhost:8000`. Set `NIXORA_API_URL` or p
 nixora signup
 nixora verify-email  # paste the token at the masked prompt, or use NIXORA_VERIFICATION_TOKEN
 nixora login
-nixora init --name my-service --type backend_api --environment development --provider aws --runtime-target ecs
+nixora init --name my-service --type backend_api --environment dev --provider aws --runtime-target ecs
 nixora deploy --dry-run
 nixora deploy
 nixora deployment list
@@ -94,6 +94,7 @@ For a Cloudflare frontend workload, deploy reports the verified source bundle ID
 
 - Account: `signup`, `verify-email`, `resend-verification`, `login`, `logout`, `whoami`, `org list`
 - Workloads: `init`, `workload list|show|configure|archive|unarchive|delete`
+  - `init` accepts only these environments: `preview`, `dev`, `staging`, `qa`, `prod`, `uat`.
   - `workload archive`, `workload unarchive` and `workload delete` act only on the workload you name: `nixora workload archive --workload-id <id> --confirm [--reason text]`, `nixora workload unarchive --workload-id <id> [--reason text]`. They never fall back to the workload in `nixora.yaml`.
 - Deployments: `deploy`, `preflight`, `deployment list|show|step`, `status`, `logs [--step builder] [--follow]`, `explain`, `rollback`, `approval list|decide`, `source status`
 - Utilities: `doctor`, `version`, `completion`
