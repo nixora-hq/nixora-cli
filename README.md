@@ -62,6 +62,15 @@ Ensure `$HOME/.local/bin` is on your `PATH` (add `export PATH="$HOME/.local/bin:
 
 > If the Releases page has no published release yet, install from source using the development instructions below.
 
+## Update
+
+```sh
+nixora update          # download, verify and install the latest release
+nixora update --check  # only report whether a newer release is available
+```
+
+`nixora update` verifies the download against the release's `checksums.txt` and replaces the executable you ran. Login and project settings are kept. Versions 0.1.2 and earlier don't have this command; install the latest release once using the steps above.
+
 ## Build from source
 
 Install Go 1.23 or later, then run from the project directory:
@@ -97,7 +106,7 @@ For a Cloudflare frontend workload, deploy reports the verified source bundle ID
   - `init` accepts only these environments: `preview`, `dev`, `staging`, `qa`, `prod`, `uat`.
   - `workload archive`, `workload unarchive` and `workload delete` act only on the workload you name: `nixora workload archive --workload-id <id> --confirm [--reason text]`, `nixora workload unarchive --workload-id <id> [--reason text]`. They never fall back to the workload in `nixora.yaml`.
 - Deployments: `deploy`, `preflight`, `deployment list|show|step`, `status`, `logs [--step builder] [--follow]`, `explain`, `rollback`, `approval list|decide`, `source status`
-- Utilities: `doctor`, `version`, `completion`
+- Utilities: `doctor`, `version`, `update [--check]`, `completion`
 
 `nixora logs <deployment>` prints the deployment log followed by the builder step's output, read from `details.build_logs` of `GET /v1/deployments/{id}/steps/builder`. `nixora logs <deployment> --step builder` prints only the build logs. With `--output json|yaml` they appear under `build_logs`.
 

@@ -74,6 +74,7 @@ var helpGroups = []struct {
 		{"approval", "List or decide production approvals"},
 	}},
 	{"Tools", []helpEntry{
+		{"update", "Update the CLI to the latest release (--check only looks)"},
 		{"doctor · version · completion", ""},
 	}},
 }
